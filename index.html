@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silver Care Service — Case Study Virtual Flipchart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #7EC8F2;
+      --sky-mid: #B5E2FA;
+      --sky-bot: #E3F4FD;
+      --ink: #1E293B;
+      --muted: #526071;
+      --card-bg: #FFFDF8;
+      --gold-bg: #FFF3C4;
+      --gold-border: #D49B1A;
+      --gold-accent: #B7791F;
+      --green-check: #16A34A;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, var(--sky-bot) 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 8-Bit Minimal Sky & Cloud Background */
+    .retro-sky-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pixel-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .pixel-cloud {
+      position: absolute;
+      image-rendering: pixelated;
+      opacity: 0.9;
+    }
+
+    .cloud-1 { top: 7%; left: 6%; width: 96px; height: 36px; }
+    .cloud-2 { top: 15%; right: 10%; width: 120px; height: 42px; }
+    .cloud-3 { bottom: 14%; left: 12%; width: 108px; height: 38px; }
+    .cloud-4 { bottom: 20%; right: 7%; width: 92px; height: 34px; }
+
+    /* Top Bar */
+    .topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid #1E293B;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .pixel-tag {
+      background: #1E293B;
+      color: #FFFDF8;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid #1E293B;
+      background: #FFFFFF;
+      color: #1E293B;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+      box-shadow: 0 3px 0 #1E293B;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: #F8FAFC;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1E293B;
+    }
+
+    .btn.active {
+      background: #1E293B;
+      color: #FFFFFF;
+    }
+
+    .btn-gold {
+      background: #FDE68A;
+      box-shadow: 0 3px 0 #92400E;
+    }
+
+    .btn-danger {
+      background: #FEE2E2;
+      border-color: #991B1B;
+      color: #991B1B;
+      box-shadow: 0 3px 0 #991B1B;
+    }
+
+    /* Main Container */
+    .main-container {
+      position: relative;
+      z-index: 10;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Learner View */
+    .learner-card {
+      max-width: 760px;
+      margin: 0 auto;
+      background: rgba(255, 253, 248, 0.96);
+      border: 3px solid #1E293B;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 0 rgba(30, 41, 59, 0.18);
+    }
+
+    .case-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(56px, 1fr));
+      gap: 10px;
+      margin: 14px 0 20px;
+      justify-items: center;
+    }
+
+    .pastel-circle-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2.5px solid #1E293B;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #1E293B;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1E293B;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pastel-circle-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+    }
+
+    .pastel-circle-btn.selected {
+      outline: 3px solid #0F172A;
+      outline-offset: 2px;
+      transform: scale(1.08);
+    }
+
+    .story-box {
+      background: #F1F7FC;
+      border-left: 5px solid #3B82F6;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .story-title {
+      font-weight: 700;
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #1E293B;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .instruction-banner {
+      background: #FEF9C3;
+      border: 2px dashed #CA8A04;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #713F12;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .input-text, .textarea-140 {
+      width: 100%;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border: 2px solid #1E293B;
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #1E293B;
+    }
+
+    .textarea-140 {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .char-counter {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    .frame-picker {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .frame-choice {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid #1E293B;
+      background: #FFF;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .frame-choice.active {
+      background: #1E293B;
+      color: #FFF;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 14px;
+      border: 2.5px solid #1E293B;
+      background: #86EFAC;
+      box-shadow: 0 4px 0 #1E293B;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background: #6EE7B7;
+    }
+
+    /* Board 16:9 View */
+    .board-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2.5px solid #1E293B;
+      border-radius: 16px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+    }
+
+    .progress-pill {
+      font-family: 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif;
+      font-weight: 700;
+      background: #FEF3C7;
+      border: 2px solid #D49B1A;
+      color: #78350F;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    /* Gallery Grid (Portrait Cards) */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      transition: filter 0.25s ease;
+    }
+
+    .gallery-grid.blurred .flip-card:not(.spotlight-active) {
+      filter: blur(5px) brightness(0.82);
+      transform: scale(0.97);
+      pointer-events: none;
+    }
+
+    /* Responsive Flipchart Card + SVG Frame */
+    .flip-card {
+      position: relative;
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 18px 16px 16px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.3s ease;
+      box-shadow: 0 6px 0 rgba(30, 41, 59, 0.2);
+      overflow: hidden;
+    }
+
+    .flip-card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Golden Shade State when Presented */
+    .flip-card.is-presented {
+      background: linear-gradient(160deg, #FFFBEB 0%, var(--gold-bg) 100%);
+      box-shadow: 0 6px 0 rgba(180, 130, 20, 0.45);
+    }
+
+    .presented-check {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--green-check);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .flip-card.is-presented .presented-check {
+      display: flex;
+    }
+
+    /* Responsive SVG Frame Overlay */
+    .card-svg-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 28px;
+    }
+
+    .card-circle-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #1E293B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .card-group-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.2;
+    }
+
+    .card-summary {
+      font-size: 0.82rem;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 10px;
+      padding: 7px 10px;
+      border: 1px solid rgba(30, 41, 59, 0.15);
+    }
+
+    .qa-item {
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid rgba(30, 41, 59, 0.14);
+    }
+
+    .qa-q {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0F172A;
+      margin-bottom: 3px;
+    }
+
+    .qa-a {
+      font-size: 0.86rem;
+      color: #1E293B;
+      word-break: break-word;
+    }
+
+    .qa-empty {
+      color: #94A3B8;
+      font-style: italic;
+      font-size: 0.82rem;
+    }
+
+    /* Spotlight Mode (16:9 Landscape Stage) */
+    .spotlight-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(7px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .spotlight-backdrop.open {
+      display: flex;
+    }
+
+    .spotlight-stage-16x9 {
+      width: min(96vw, 1180px);
+      aspect-ratio: 16 / 9;
+      max-height: 88vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spotlight-card-landscape {
+      width: 100%;
+      height: 100%;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 28px 34px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .spotlight-card-landscape.is-presented {
+      background: linear-gradient(145deg, #FFFBEB 0%, #FDE68A 100%);
+    }
+
+    .landscape-body {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 22px;
+      align-items: start;
+      flex: 1;
+      margin-top: 12px;
+      overflow-y: auto;
+    }
+
+    .landscape-left {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1.5px solid rgba(30, 41, 59, 0.16);
+    }
+
+    .landscape-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .spotlight-actions {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1.5px dashed rgba(30, 41, 59, 0.2);
+    }
+
+    /* Gentle Float ("ชวนคิดต่อ" Fishbowl Drift) */
+    .floating-active .flip-card {
+      animation: gentleDrift var(--drift-dur, 10s) ease-in-out infinite alternate;
+    }
+
+    .floating-active .flip-card:hover {
+      animation-play-state: paused;
+      z-index: 15;
+    }
+
+    @keyframes gentleDrift {
+      0% {
+        transform: translate(0px, 0px) rotate(-0.8deg);
+      }
+      50% {
+        transform: translate(var(--drift-x, 14px), var(--drift-y, -10px)) rotate(0.9deg);
+      }
+      100% {
+        transform: translate(calc(var(--drift-x, 14px) * -0.7), calc(var(--drift-y, -10px) * -0.6)) rotate(-0.6deg);
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .landscape-body {
+        grid-template-columns: 1fr;
+      }
+      .spotlight-stage-16x9 {
+        aspect-ratio: auto;
+        height: 88vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 8-Bit Sky & Minimal Cloud Background -->
+  <div class="retro-sky-bg" aria-hidden="true">
+    <div class="pixel-grid"></div>
+    <svg class="pixel-cloud cloud-1" viewBox="0 0 24 9" shape-rendering="crispEdges">
+      <rect x="6" y="1" width="10" height="2" fill="#FFFFFF"/>
+      <rect x="3" y="3" width="17" height="2" fill="#FFFFFF"/>
+      <rect x="1" y="5" width="22" height="2" fill="#FFFFFF"/>
+      <rect x="2" y="7" width="20" height="1" fill="#DDF1FC"/>
+    </svg>
+    <svg class="pixel-cloud cloud-2" viewBox="0 0 28 10" shape-rendering="crispEdges">
+      <rect x="8" y="1" width="11" height="2" fill="#FFFFFF"/>
+      <rect x="5" y="3" width="18" height="2" fill="#FFFFFF"/>
+      <rect x="2" y="5" width="24" height="3" fill="#FFFFFF"/>
+      <rect x="3" y="8" width="22" height="1" fill="#DDF1FC"/>
+    </svg>
+    <svg class="pixel-cloud cloud-3" viewBox="0 0 24 9" shape-rendering="crispEdges">
+      <rect x="5" y="1" width="12" height="2" fill="#FFFFFF"/>
+      <rect x="2" y="3" width="19" height="2" fill="#FFFFFF"/>
+      <rect x="1" y="5" width="22" height="3" fill="#FFFFFF"/>
+    </svg>
+    <svg class="pixel-cloud cloud-4" viewBox="0 0 22 8" shape-rendering="crispEdges">
+      <rect x="6" y="1" width="9" height="2" fill="#FFFFFF"/>
+      <rect x="3" y="3" width="15" height="2" fill="#FFFFFF"/>
+      <rect x="1" y="5" width="20" height="2" fill="#FFFFFF"/>
+    </svg>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand-title">
+      <span class="pixel-tag">8-BIT FLIPCHART</span>
+      <span>Silver Care Service — Case Study</span>
+    </div>
+    <div class="nav-controls">
+      <button id="btnViewLearner" class="btn active" onclick="switchView('learner')">โหมดผู้เรียน (ตอบเคส)</button>
+      <button id="btnViewBoard" class="btn" onclick="switchView('board')">โหมดจอใหญ่ (16:9)</button>
+      <button class="btn" onclick="refreshAllData()">รีเฟรชข้อมูล</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- LEARNER VIEW -->
+    <section id="learnerView" class="learner-card">
+      <h2 style="margin:0 0 6px;">เลือกหมายเลขเคสตามกลุ่มที่ได้รับมอบหมาย</h2>
+      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+        กดที่วงกลมพาสเทลของเคสกลุ่มตนเอง แล้วร่วมกันคิดคำตอบ SEE / SAY / DO (ไม่เกิน 140 ตัวอักษรต่อข้อ)
+      </p>
+
+      <div id="caseCircleGrid" class="case-selector-grid"></div>
+
+      <div id="selectedCaseBox" class="story-box">
+        <div class="story-title">
+          <span id="activeCaseBadge" class="badge-pill">CC1</span>
+          <span id="activeCaseTitle">กำลังโหลดเคส...</span>
+        </div>
+        <p id="activeCaseStory" style="margin:0; line-height:1.65; font-size:0.95rem;"></p>
+      </div>
+
+      <div id="activeInstructionBox" class="instruction-banner">
+        อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ
+      </div>
+
+      <form id="caseAnswerForm" onsubmit="handleSubmitAnswer(event)">
+        <div class="form-group">
+          <label class="form-label" for="groupNameInput">ชื่อกลุ่ม / ชื่อเล่นสมาชิก</label>
+          <input id="groupNameInput" class="input-text" type="text" maxlength="60" placeholder="เช่น กลุ่ม CC1 — ทีมฟ้าใส" required />
+        </div>
+
+        <div class="form-group">
+          <label id="q1Label" class="form-label" for="q1Input">คำถามข้อ 1</label>
+          <textarea id="q1Input" class="textarea-140" maxlength="140" oninput="updateCounter('q1Input', 'q1Count')" required></textarea>
+          <div id="q1Count" class="char-counter">0 / 140</div>
+        </div>
+
+        <div class="form-group">
+          <label id="q2Label" class="form-label" for="q2Input">คำถามข้อ 2</label>
+          <textarea id="q2Input" class="textarea-140" maxlength="140" oninput="updateCounter('q2Input', 'q2Count')" required></textarea>
+          <div id="q2Count" class="char-counter">0 / 140</div>
+        </div>
+
+        <div class="form-group">
+          <label id="q3Label" class="form-label" for="q3Input">คำถามข้อ 3</label>
+          <textarea id="q3Input" class="textarea-140" maxlength="140" oninput="updateCounter('q3Input', 'q3Count')" required></textarea>
+          <div id="q3Count" class="char-counter">0 / 140</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">เลือก Frame ของ Virtual Flipchart</label>
+          <div class="frame-picker">
+            <button type="button" class="frame-choice active" data-frame="classic" onclick="selectFrame('classic', this)">กรอบฟลิปชาร์ต</button>
+            <button type="button" class="frame-choice" data-frame="pixel" onclick="selectFrame('pixel', this)">กรอบ 8-Bit</button>
+            <button type="button" class="frame-choice" data-frame="warm" onclick="selectFrame('warm', this)">กรอบโทนอบอุ่น</button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">ส่งคำตอบขึ้น Virtual Flipchart</button>
+      </form>
+    </section>
+
+    <!-- BOARD 16:9 VIEW -->
+    <section id="boardView" style="display:none;">
+      <div class="board-hud">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button class="btn btn-gold" onclick="randomSpotlightCase()">สุ่มเคส (Spotlight 16:9)</button>
+          <button id="btnFloatMode" class="btn" onclick="toggleFloatMode()">ชวนคิดต่อ (ลอยนุ่มนวล)</button>
+          <button class="btn" onclick="resetPresentedMarks()">รีเซ็ตสถานะสีทอง</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <span id="remainingCounter" class="progress-pill">เล่าแล้ว 0 / 0 ใบ (เหลือ 0 ใบ)</span>
+          <button class="btn btn-danger" onclick="confirmClearToCollection()">Clear -> ย้ายไป Collection</button>
+        </div>
+      </div>
+
+      <div id="boardGallery" class="gallery-grid"></div>
+    </section>
+  </main>
+
+  <!-- SPOTLIGHT 16:9 OVERLAY -->
+  <div id="spotlightModal" class="spotlight-backdrop" onclick="handleBackdropClick(event)">
+    <div class="spotlight-stage-16x9">
+      <div id="spotlightCard" class="spotlight-card-landscape"></div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. วาง Web App URL ของ Google Apps Script ที่ Deploy แล้วตรงนี้
+    // =========================================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby4B1AZgBuucY78EWSyknL_KKmStk62CHSrQVvwlrlSXuubQ4nSB7vtdG76_wboPrGViQ/exec';
+
+    // ข้อมูลสำรอง 10 เคส (CC1-CC5, GS1-GS5) สำหรับแสดงผลทันทีก่อนเชื่อมต่อ Apps Script
+    const FALLBACK_CASES = [
+      {
+        case_code: 'CC1',
+        title: 'ปากบอกไหว..ใจประหม่า',
+        story: 'คุณลุงทวี (อายุ 77 ปี) ก้าวเข้ามาในห้องโดยสารช่วงที่ผู้โดยสารกำลังทยอยขึ้นเครื่องและทางเดินมีคนเดินผ่านไปมา แสงไฟในเคบินดูพร่าตาเมื่อคุณลุงเงยหน้ามองเลขแถวที่นั่งบนเพดาน ขณะเดียวกันก็หิ้วถุงของฝากและสะพายเป้ที่ดูมีน้ำหนัก ทำให้ก้าวเท้าสะดุดเล็กน้อยแต่พยายามยืดอกและยิ้มเก้อ ๆ แล้วพูดว่า "ไม่เป็นไรหรอก ฉันเดินเองได้ หาที่นั่งแป๊บเดียวเอง" ข้างในใจคุณลุงเริ่มล้าขาและกังวลว่าจะเดินเลยแถวหรือถูกมองว่าแก่และเชื่องช้า แต่ไม่อยากให้ใครมาวุ่นวาย ปมค้างคาอยู่ที่คุณลุงกำลังยืนเก้ ๆ กังกังขวางทางเดินและกำลังจะเอื้อมมือหยิบของหนักเอง',
+        card_summary: 'ผู้โดยสารสูงวัยสายตาพร่าและสะพายของหนักตอน Boarding เหมือนจะเดินไม่ค่อยไหวแต่ฝืนยิ้มบอกเดินเองได้กลางทางเดินแคบ',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): จากสีหน้า ท่าทาง และคำพูดที่ฝืนยิ้ม คุณลุงกำลังส่งสัญญาณความเสี่ยงอะไร และลึก ๆ ข้างในท่านน่าจะกำลังคิดหรือกังวลเรื่องอะไรอยู่คะ?',
+        q1_clue: 'มองหาสัญญาณเรื่องสายตา การทรงตัว และความกังวลเรื่องการเสียหน้าหรือความกังวลจะเป็นภาระ',
+        q2_prompt: 'คำถามที่ 2 (SAY): ถ้าจะใช้เทคนิคชวนให้เลือก A or B (which one is better for you?) เพื่อให้คุณลุงรู้สึกสบายใจและเป็นคนเลือกเอง พวกเราจะถามคุณลุงว่าอย่างไรดีคะ?',
+        q2_clue: 'ลองเทียบ 2 ตัวเลือกที่นุ่มนวลและปลอดภัยทั้งคู่ เช่น ช่วยถือของเดินไปพร้อมกัน หรือนั่งพักรอจังหวะทางเดินโล่งก่อน',
+        q3_prompt: 'คำถามที่ 3 (DO): เมื่อได้คำตอบแล้ว เราจะลงมือช่วยเหลือหรือจัดท่าทางการเดินช่วยเหลือเรื่องการจัดของอย่างไรให้ปลอดภัยและให้เกียรติคุณลุงมากที่สุดคะ?',
+        q3_clue: 'ลองนึกถึงการไม่ดึง ไม่กระชากตัว การจัดตำแหน่งของให้ปลอดภัย และการนำทางอย่างให้เกียรติ',
+        badge_color: '#B8D8F8'
+      },
+      {
+        case_code: 'CC2',
+        title: 'ก็ป้า...ไม่กล้าบอก',
+        story: 'ช่วงเครื่องบินไต่ระดับคงที่และเริ่มบริการเครื่องดื่ม เสียงเครื่องยนต์กับเสียงรถเข็นดังกลบเสียงพูดปกติ คุณป้าอรพิน (อายุ 74 ปี) นั่งอยู่ริมหน้าต่าง เมื่อลูกเรือเดินมาถามว่า "เรามีอาหารเครื่องดื่มจำหน่ายนะคะ สั่งอะไรทานดีคะผู้โดยสาร" คุณป้าหันมามองหน้าแล้วส่งยิ้มสุภาพ แต่ไม่ได้ตอบคำถาม พอลูกเรือถามซ้ำอีกครั้ง คุณป้าพยักหน้าเร็ว ๆ แล้วพูดว่า "อืม ๆ ดีจ้ะ เอาตามนั้นแหละ" จริง ๆ แล้วคุณป้าได้ยินไม่ถนัดเพราะหูเริ่มตึงและเสียงในเคบินดัง แต่เกรงใจไม่อยากให้ลูกเรือต้องตะโกนซ้ำจนคนรอบข้างหันมามอง ปมค้างคาคือคุณป้าอาจจะหิวแต่ไม่ทราบว่าต้องทำอย่างไรเพราะไม่เข้าใจคำตอบและไม่กล้าทักท้วงจนลูกเรือเข็นคาร์ตเลยไปและไม่ได้สั่งอะไรทานทั้ง ๆ ที่หิว',
+        card_summary: 'ผู้โดยสารสูงวัยได้ยินไม่ชัดช่วงบริการบนเครื่อง แต่พยักหน้ารับไปก่อนเพราะเกรงใจและไม่อยากเป็นจุดสนใจ',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): สัญญาณไหนที่บอกว่าคุณป้าอาจฟังไม่ถนัดหรือกำลังฝืนรับปาก และอะไรคือปมค้างคาที่อาจตามมาหากไม่สังเกตให้ดีคะ?',
+        q1_clue: 'ลองสังเกตอากัปกิริยาและสีหน้า และลองคิดต่อว่า ถ้าเราเพิกเฉยหรือไม่ทันใส่ใจ จะเกิดอะไรกับคุณป้าได้บ้าง',
+        q2_prompt: 'คำถามที่ 2 (SAY): เราจะเริ่มพูดหรือถามคุณป้าอย่างไร โดยไม่ตะโกนเสียงดังและไม่ทำให้ท่านรู้สึกอายที่หูตึงคะ?',
+        q2_clue: 'ลองนึกถึงโทนเสียงที่ทุ้มนุ่ม ชัดเจน และทางเลือกสั้น ๆ แบบ A or B ที่เข้าใจง่าย',
+        q3_prompt: 'คำถามที่ 3 (DO): นอกจากการพูดแล้ว เราจะปรับท่าทางหรือใช้ตัวช่วยอะไรเพิ่มเติมเพื่อให้การสื่อสารบนเครื่องชัดเจนขึ้นอีกไหมคะ?',
+        q3_clue: 'ลองนึกถึงการปรับระดับสายตา (Eye-level) ระยะห่างที่เหมาะสม หรือการชี้/เขียนช่วยสื่อสาร',
+        badge_color: '#F6C6D4'
+      },
+      {
+        case_code: 'CC3',
+        title: 'มันมืดครับลูก',
+        story: 'หลังเก็บถาดอาหารเรียบร้อย แสงไฟในเคบินปรับให้สลัวลง คุณตาสมศักดิ์ (อายุ 80 ปี) นั่งเบาะกลางและต้องการไปเข้าห้องน้ำ คุณตาเอามือยันพนักพิงเบาะหน้าเพื่อพยุงตัวลุก แต่ข้อเข่าตึงและทางเดินแคบทำให้ชะงักกลางคัน สีหน้าดูเกร็งและหายใจถี่ขึ้น พอเห็นลูกเรือเดินผ่านมา คุณตากลับรีบทรุดตัวนั่งลงแล้วทำเป็นจัดเสื้อผ้า พร้อมพูดว่า "ยัง ยังไม่ไปหรอก เดี๋ยวค่อยไปทีเดียว" ทั้งที่จริงคุณตาปวดปัสสาวะและกังวลกับทางมืดและพื้นที่แคบ ปมค้างคาคือคุณตายังต้องไปห้องน้ำให้ได้โดยปลอดภัยและไม่เสียหน้า',
+        card_summary: 'ไฟเคบินสลัวและทางเดินแคบ ผู้โดยสารสูงวัยลุกขึ้นแต่รู้สึกเข่าติดขัดแล้วรีบปฏิเสธว่ายังไม่ไป ทั้งที่ต้องการเข้าห้องน้ำแต่กลัวล้มโชว์',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): จากท่าทีที่ชะงักแล้วรีบเปลี่ยนเรื่อง เราอ่านความต้องการที่แท้จริงและความรู้สึกข้างในของคุณตาได้อย่างไรบ้างคะ?',
+        q1_clue: 'มองหาความขัดแย้งระหว่างคำพูดกับภาษากาย',
+        q2_prompt: 'คำถามที่ 2 (SAY — ชวนเลือก A or B): ถ้าจะชวนคุณตาให้เลือก A or B (which one is better for you?) เพื่อเปิดทางให้ท่านไปห้องน้ำได้อย่างสบายใจ พวกเราจะใช้คำถามว่าอย่างไรคะ?',
+        q2_clue: 'ลองเสนอทางเลือกที่เน้นความสะดวกหรือจังหวะที่ท่านสบายใจ เช่น ไปตอนนี้เลย หรือรอให้ทางเดินโล่งก่อนแล้วเดินไปด้วยกัน',
+        q3_prompt: 'คำถามที่ 3 (DO): ตอนเดินไปห้องน้ำและหน้าห้องน้ำ เราควรดูแลเรื่องการพยุงตัวและจุดเสี่ยงต่าง ๆ อย่างไรให้ปลอดภัยคะ?',
+        q3_clue: 'ลองนึกถึงเทคนิคและขั้นตอนการยื่นท่อนแขนให้จับแทนการดึง การระวังทางเดินแคบ/ธรณีประตู และการแนะนำจุดสำคัญแบบให้เกียรติ',
+        badge_color: '#FCE3A6'
+      },
+      {
+        case_code: 'CC4',
+        title: 'ทำไมมันเหมือนกันไปหมด',
+        story: 'ระหว่างบินช่วงกลาง คุณยายนงลักษณ์ (อายุ 75 ปี) เดินออกจากห้องน้ำแล้วหยุดยืนนิ่งอยู่หน้าประตู มือหนึ่งเกาะขอบผนังไว้แน่น สายตามองไปทางที่นั่งของตัวเองด้วยความลังเล เมื่อลูกเรือเดินมาบอกสั้น ๆ ว่า "เดินกลับที่นั่งได้เลยนะคะคุณยาย" คุณยายพยักหน้าแต่ไม่ยอมเดิน เพราะฟังรายละเอียดไม่ชัด และกังวลเรื่องคนเดินสวนหรือพื้นที่ไม่คุ้นเคย กลัวเดินพลาดสะดุดล้มกลางทางเดิน กลัวเดินเลยที่นั่งตัวเอง ปมค้างคาคือคุณยายต้องการความมั่นใจและตัวช่วยนำทางกลับที่นั่งอย่างปลอดภัยถูกต้อง',
+        card_summary: 'ยายออกจากห้องน้ำแล้วยืนนิ่งไม่ยอมเดินกลับที่นั่ง แม้ลูกเรือบอกให้กลับที่นั่งแล้ว เพราะกังวลทางเดิน กลัวหาที่นั่งไม่เจอและฟังไม่ชัด',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): ทำไมคุณยายถึงยืนนิ่งไม่ขยับทั้งที่ได้รับคำบอกแล้ว และความเสี่ยงใดที่อาจเกิดขึ้นหากปล่อยให้ท่านเดินกลับเองคะ?',
+        q1_clue: 'สีหน้าและภาษากายของคุณยายกำลังบอกอะไรกับเรา',
+        q2_prompt: 'คำถามที่ 2 (SAY): เราจะพูดทักทายและเสนอความช่วยเหลืออย่างไรให้คุณยายรู้สึกมั่นใจและไม่งงกับคำสั่งคะ?',
+        q2_clue: 'ลองแต่งประโยคที่ใช้คำสั้น ชัดเจน อบอุ่น และชวนเลือกวิธีเดินกลับที่นั่งแบบสบายใจสำหรับท่าน',
+        q3_prompt: 'คำถามที่ 3 (DO): ในจังหวะที่พาคุณยายกลับไปที่นั่ง เราจะมีวิธีเดินและประคองอย่างไรให้เหมาะสมกับสรีระผู้สูงวัยคะ?',
+        q3_clue: 'คิดถึงการเดินไปด้วยกัน คุมจังหวะฝีเท้าให้พอดี และนึกถึงเทคนิคการประคองผู้สูงอายุ',
+        badge_color: '#C8E6C9'
+      },
+      {
+        case_code: 'CC5',
+        title: 'ลุงกลัวโดนทิ้งไว้บนเครื่องบิน',
+        story: 'เครื่องบินแตะรันเวย์และกำลังแท็กซี่เข้าหลุมจอด ผู้โดยสารรอบข้างเริ่มปลดเข็มขัดและเอื้อมมือเปิดช่องเก็บของเหนือศีรษะ คุณลุงประยูร (อายุ 78 ปี) มองคนรอบตัวลุกกันคึกคักด้วยแววตากังวลปนรีบร้อน เพราะสายตาเริ่มพร่าจากความล้าและกลัวคว้าของผิดหรือเดินลงเครื่องช้ากว่าคนอื่น คุณลุงเอื้อมมือแตะกระเป๋าบนตักแล้วพึมพำว่า "คนอื่นเขาไปกันหมดแล้ว เดี๋ยวลงช้าเขาจะว่าเอา" ทั้งที่สัญญาณรัดเข็มขัดยังไม่ดับ ปมค้างคาคือความรีบเร่งที่อาจพาไปสู่การลุกยืนหรือหยิบของในจังหวะที่ไม่ปลอดภัย',
+        card_summary: 'เครื่องยังไม่จอดสนิทแต่ผู้โดยสารสูงวัยเริ่มร้อนรนอยากลุกและหยิบของ เพราะกลัวลงช้ากว่าคนอื่น',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): อะไรคือแรงกดดันที่ทำให้คุณลุงอยากรีบลุก และความเสี่ยงด้านความปลอดภัยที่เกิดขึ้นทันทีคืออะไรคะ?',
+        q1_clue: 'มองทั้งผลกระทบจากบรรยากาศรอบข้าง และความเสี่ยงขณะเครื่องยังเคลื่อนที่อยู่',
+        q2_prompt: 'คำถามที่ 2 (SAY): ถ้าจะชวนคุณลุงเลือก A or B (which one is better for you?) เพื่อช่วยลดความรีบร้อนและสร้างความอุ่นใจ เราจะพูดว่าอย่างไรดีคะ?',
+        q2_clue: 'ลองเทียบ 2 ทางเลือกที่ช่วยให้ท่านวางใจและรอจังหวะที่ปลอดภัยได้อย่างสบายใจมากขึ้น',
+        q3_prompt: 'คำถามที่ 3 (DO): ลูกเรือควรทำอย่างไรต่อเพื่อช่วยให้คุณลุงลงจากเครื่องได้อย่างราบรื่นและปลอดภัยจนจบขั้นตอนคะ?',
+        q3_clue: 'ลองคิดเป็น step ในเรื่องต่อไปนี้ การดูแลความเรียบร้อยของสัมภาระ การจัดลำดับการลงเครื่อง และการส่งต่อข้อมูลหากต้องมีคนรับช่วงต่อ',
+        badge_color: '#D7CBEF'
+      },
+      {
+        case_code: 'GS1',
+        title: 'พูดอีกทีได้ไหมลูก',
+        story: 'คุณตาบุญชู (อายุ 76 ปี) เดินมาที่เคาน์เตอร์ขายตั๋วเพื่อขอเลื่อนเวลาเดินทาง โดยมีกระจกกั้นระหว่างเจ้าหน้าที่กับผู้โดยสาร เจ้าหน้าที่อธิบายเงื่อนไขการเปลี่ยนตั๋วและค่าใช้จ่ายจากด้านในห้องกระจกด้วยระดับเสียงปกติ คุณตาเอียงหูข้างที่ถนัดเข้ามาชิดกระจก ขมวดคิ้วเล็กน้อย แล้วพูดเสียงดังขึ้นว่า "ห๊ะ อะไรนะ ฟังไม่รู้เรื่องเลย กระจกมันกั้นอยู่เนี่ย!" เจ้าหน้าที่เริ่มตกใจเกร็งกับการแสดงออกของคุณตา ส่วนคุณตาก็หงุดหงิดและอายที่ต้องตะโกนถามซ้ำ ๆ ปมค้างคาคือการสื่อสารสะดุดและบรรยากาศเริ่มตึงเครียดขึ้นเรื่อย ๆ',
+        card_summary: 'ผู้โดยสารสูงวัยฟังเจ้าหน้าที่หลังกระจกกั้นไม่ถนัด จนเกิดความหงุดหงิดและสื่อสารกันไม่เข้าใจ',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): อะไรคือสาเหตุที่ทำให้การสื่อสารสะดุด และอะไรคือสัญญาณอารมณ์ที่กำลังเกิดขึ้นระหว่างผู้โดยสารกับเจ้าหน้าที่คะ?',
+        q1_clue: 'ลองมองทั้งอุปสรรคจากกระจก รวมถึงเสียงรบกวนภายในอาคารสนามบิน และความรู้สึกหงุดหงิดหรือเสียหน้าที่อาจซ่อนอยู่',
+        q2_prompt: 'คำถามที่ 2 (SAY): เมื่อเห็นว่าผู้โดยสารฟังไม่ออก เราควรเปลี่ยนวิธีพูดหรือใช้คำถามแบบไหนให้ชัดเจนและลดความตึงเครียดลงคะ?',
+        q2_clue: 'ลองคิดถึงการพูดให้ช้าและชัดขึ้นโดยไม่ตะโกน หรือใช้คำถามแบบ A or B หรือ ตัวช่วยสรุปใจความสำคัญ',
+        q3_prompt: 'คำถามที่ 3 (DO): นอกจากการพูดแล้ว เราจะปรับวิธีสื่อสารหรือใช้เครื่องมือช่วยหน้าเคาน์เตอร์อย่างไรให้คุณตาเข้าใจตรงกันได้ง่ายขึ้นคะ?',
+        q3_clue: 'ลองนึกถึงการเขียนตัวเลข/เงื่อนไขสำคัญเป็นตัวอักษรใหญ่ชัดเจน หรือการขยับตัว ปรับตำแหน่งการสื่อสารให้เหมาะสม',
+        badge_color: '#A8D5E5'
+      },
+      {
+        case_code: 'GS2',
+        title: 'ฉันดูอ่อนแอขนาดนั้นเลยเหรอ',
+        story: 'คุณยายสำราญ (อายุ 74 ปี) เดินหิ้วกระเป๋าถือใบใหญ่เข้ามาที่เคาน์เตอร์เช็กอิน สีหน้าดูเหนื่อยล้าเล็กน้อยแต่พยายามเดินตัวตรง เมื่อเห็นท่าทางเดินช้าลง เจ้าหน้าที่จึงรีบเสนอว่า "เดี๋ยวหนูเรียกเจ้าหน้าที่เข็นวีลแชร์ให้นะคะ" คุณยายชะงักไปนิดหนึ่งแล้วตอบเสียงแข็งว่า "ไม่เอา! ฉันยังเดินได้ ไม่ได้พิการสักหน่อย" แต่พอยืนรอต่อคิวสักครู่ คุณยายก็แอบพิงเคาน์เตอร์และถอนหายใจเบา ๆ ปมค้างคาคือความรู้สึกถูกมองว่าอ่อนแอและการฝืนยืนรอทั้งที่เริ่มล้า',
+        card_summary: 'ผู้โดยสารสูงวัยปฏิเสธวีลแชร์เสียงแข็งเพราะไม่อยากถูกมองว่าอ่อนแอ แต่แอบพิงเคาน์เตอร์เพราะเริ่มล้า',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): ทำไมคุณยายถึงตอบปฏิเสธเสียงแข็ง ทั้งที่ร่างกายดูเหนื่อยล้า และความกังวลหลักของท่านคือเรื่องอะไรคะ?',
+        q1_clue: 'ลองสังเกตความหมายแฝงของคำว่า "ไม่ได้พิการ" และการพยายามที่จะแสดงออกว่าไหวอยู่ มันน่าจะมีความหมายอย่างไร',
+        q2_prompt: 'คำถามที่ 2 (SAY): ถ้าจะใช้เทคนิคชวนให้เลือก A or B (which one is better for you?) เพื่อไม่ให้คุณยายรู้สึกถูกตีตราว่าอ่อนแอ เราจะถามว่าอย่างไรดีคะ?',
+        q2_clue: 'ลองเทียบ 2 ทางเลือกที่เน้นความสะดวกหรือการเก็บแรงไว้ใช้ช่วงอื่น',
+        q3_prompt: 'คำถามที่ 3 (DO): หลังจากสื่อสารไปแล้ว เราควรดูแลเรื่องสัมภาระ จุดรอ หรือการประสานงานต่ออย่างไรให้สุภาพและไม่ล้ำเส้นคะ?',
+        q3_clue: 'ลองนึกถึงการเคารพการตัดสินใจ การจัดจุดนั่งพักที่เหมาะสม และการให้เกียรติในทุกขั้นตอน',
+        badge_color: '#F7C59F'
+      },
+      {
+        case_code: 'GS3',
+        title: 'สบายมากลูกจ๋า',
+        story: 'ระหว่างทางเดินจากจุดเช็กอินไปยัง Boarding Gate ซึ่งอยู่ไกลพอสมควร คุณลุงเจริญ (อายุ 79 ปี) เดินตามเจ้าหน้าที่ไปเรื่อย ๆ แต่เริ่มก้าวเท้าสั้นลงและเหลือบมองป้ายระยะทางเป็นช่วง ๆ คุณลุงพยายามฝืนเดินให้ทันจังหวะเพื่อไม่อยากเป็นภาระ แต่สีหน้าเริ่มซีดและมีเหงื่อซึมที่หน้าผาก พอเจ้าหน้าที่หันมาถามว่า "ไหวไหมคะ" คุณลุงฝืนยิ้มแล้วตอบว่า "ไหวสิ สบายมาก" ทั้งที่ขาเริ่มล้ามากแล้ว ปมค้างคาคือระยะทางที่ยังเหลืออยู่และความเสี่ยงที่จะหมดแรงกลางทาง',
+        card_summary: 'เดินไป Gate ไกล ผู้โดยสารสูงวัยฝืนตอบว่า "ไหว" ทั้งที่ก้าวสั้นลง สีหน้าซีด และเริ่มล้าสะสม',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): สัญญาณไหนที่บอกว่าคำว่า "ไหวสิ สบายมาก" อาจไม่ตรงกับสภาพร่างกายจริง และความเสี่ยงที่ตามมาคืออะไรคะ?',
+        q1_clue: 'ลองมองสิ่งที่แสดงออกทางกายและคำพูดของคุณลุง',
+        q2_prompt: 'คำถามที่ 2 (SAY): ถ้าจะชวนคุณลุงให้เลือก A or B (which one is better for you?) เพื่อช่วยจัดการเรื่องระยะทางและแรงกาย เราจะใช้คำถามว่าอย่างไรคะ?',
+        q2_clue: 'ลองเสนอทางเลือกที่ช่วยให้เดินทางไปถึง Gate ได้สบายขึ้น เช่น ชวนให้แวะพักระหว่างทาง หรือ ใช้ตัวช่วยเคลื่อนที่ไปพร้อมกัน',
+        q3_prompt: 'คำถามที่ 3 (DO): ตลอดเส้นทางที่เดินต่อไปจนถึง Gate เจ้าหน้าที่ควรคุมจังหวะและสังเกตความปลอดภัยอย่างไรบ้างคะ?',
+        q3_clue: 'คิดถึงการปรับความเร็วเดินให้ตรงกับผู้โดยสาร การสังเกตอาการระหว่างทาง และการเตรียมพร้อมรับมือเมื่อถึง Gate',
+        badge_color: '#BEE3DB'
+      },
+      {
+        case_code: 'GS4',
+        title: 'สูงจังเลย ยายจะไหวไม๊',
+        story: 'เที่ยวบินนี้จอดที่ Open Bay กลางลานจอด คุณยายวิไล (อายุ 76 ปี) เดินมาถึงเชิงบันไดเทียบเครื่องบิน (Detachable Stairs) ที่ค่อนข้างสูงชันสำหรับคุณยาย ถึงแม้ว่าคุณยายมีสัมภาระติดตัวเพียงกระเป๋าใบเล็กสะพายข้างใบเดียว แต่พอมองขึ้นไปบนยอดบันไดแล้วก้มมองขั้นบันได คุณยายชะงักนิ่งอยู่ครู่หนึ่ง มือข้างหนึ่งจับขอบราวจับด้านล่างไว้เบา ๆ แววตาแสดงความกังวลและไม่มั่นใจในแรงขา ทว่าพอเห็นผู้โดยสารคนอื่นเดินแซงผ่านขึ้นบันไดไปอย่างรวดเร็ว คุณยายก็ขยับเท้าเตรียมก้าวขึ้นตามไปด้วยความเกรงใจและไม่อยากให้ใครมองว่าเดินช้าหรือเป็นภาระ แม้ท่าทางและแรงขาดูแล้วน่าจะเดินขึ้นตามลำพังไม่ไหวแน่นอน ปมค้างคาคือขั้นบันไดที่สูงและชัน เสี่ยงต่อการเสียหลักลื่นล้มหรือหมดแรงกลางคัน หากไม่ได้รับการดูแลที่เหมาะสมและให้เกียรติ',
+        card_summary: 'เครื่องจอด Open Bay ขั้นบันไดสูงชัน ผู้โดยสารสูงวัยมีแค่กระเป๋าใบเล็กแต่ดูท่าทางขึ้นเองไม่ไหว และฝืนจะเดินตามคนอื่น',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): จากท่าทางที่ชะงักหน้าบันไดสูงและพฤติกรรมที่พยายามฝืนเดินตามคนอื่น เราเห็นสัญญาณความเสี่ยงอะไร และลึก ๆ คุณยายกำลังคิดหรือกังวลเรื่องอะไรคะ?',
+        q1_clue: 'ลองคิดถึงบริบทสถานที่ ความเสี่ยง และการแสดงออกของคุณยาย',
+        q2_prompt: 'คำถามที่ 2 (SAY): ถ้าจะใช้เทคนิคชวนให้เลือก A or B (which one is better for you?) เพื่อชวนคุณยายขึ้นบันไดอย่างสบายใจและไม่รู้สึกถูกบังคับ เราจะพูดว่าอย่างไรดีคะ?',
+        q2_clue: 'ลองเทียบ 2 ทางเลือกที่นุ่มนวลและปลอดภัยทั้งคู่ เช่น เดินขึ้นไปพร้อมเจ้าหน้าที่คอยดูแลข้าง ๆ หรืออยากรอขึ้นเป็นคนสุดท้ายจะได้ไม่ต้องรีบเร่ง',
+        q3_prompt: 'คำถามที่ 3 (DO): เมื่อคุณยายตกลงตามทางเลือกแล้ว เจ้าหน้าที่ควรจัดจังหวะการเดิน การใช้ราวจับ และการดูแลความปลอดภัยบนบันไดอย่างไรให้มั่นคงและให้เกียรติที่สุดคะ?',
+        q3_clue: 'นึกถึงวิธีการประคอง จังหวะการเดิน คุณยายควรจับตรงไหนอย่างไรบ้าง',
+        badge_color: '#E6CCB2'
+      },
+      {
+        case_code: 'GS5',
+        title: 'ใบไหนของลุง?',
+        story: 'เมื่อถึงสนามบินปลายทางและมารอรับกระเป๋าที่สายพาน คุณตาอำนวย (อายุ 77 ปี) ยืนเพ่งมองกระเป๋าที่หมุนผ่านสายพานไปหลายรอบ แววตาดูสับสนเพราะสายพานมีกระเป๋าสีใกล้เคียงกันหลายใบและตัวอักษรบนป้ายแท็กเล็กมาก คุณตาขยับแว่นเข้าออกหลายครั้งแล้วเอื้อมมือคว้ากระเป๋าใบหนึ่งที่ดูคล้ายของตัวเองเตรียมจะยกขึ้น ทั้งที่ขนาดและน้ำหนักกระเป๋าดูหนักเกินตัว ปมค้างคาคือความเสี่ยงที่จะหยิบกระเป๋าผิดใบหรือบาดเจ็บจากการยกของหนัก',
+        card_summary: 'ที่สายพานรับกระเป๋า Bag Tag ตัวหนังสือเล็กคุณตามองไม่ชัด คุณตากำลังจะยกกระเป๋าที่ดูหนักเกินตัวและอาจไม่ใช่ของตัวเอง',
+        instruction: 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ',
+        q1_prompt: 'คำถามที่ 1 (SEE): ความเสี่ยงสองต่อที่กำลังจะเกิดขึ้นในเคสนี้คืออะไร และมีสัญญาณอะไรที่บ่งบอกว่าคุณตากำลังลำบากในการมองเห็นคะ?',
+        q1_clue: 'มองทั้งความเสี่ยงเรื่องกระเป๋าผิดใบ อาการบาดเจ็บจากการยกของ และพฤติกรรมที่คุณตาแสดงออก (คำตอบมีสองประเด็น)',
+        q2_prompt: 'คำถามที่ 2 (SAY): ถ้าจะใช้เทคนิคชวนให้เลือก A or B (which one is better for you?) เพื่อเข้าไปช่วยตรวจสอบและดูแลกระเป๋าอย่างสุภาพ เราจะพูดว่าอย่างไรคะ?',
+        q2_clue: 'ลองเทียบ 2 ทางเลือกที่ช่วยเช็กความถูกต้องและดูแลเรื่องน้ำหนักกระเป๋าโดยไม่ทำให้รู้สึกว่าทำผิด',
+        q3_prompt: 'คำถามที่ 3 (DO): เมื่อเข้าไปช่วยเหลือแล้ว เราควรตรวจสอบรายละเอียดกระเป๋าและเคลื่อนย้ายสัมภาระอย่างไรให้ถูกต้องและปลอดภัยคะ?',
+        q3_clue: 'ลองนึกถึงการตรวจเช็กข้อมูลยืนยันกระเป๋าอย่างรอบคอบ และท่าทางการยก การเคลื่อนย้ายของหนักที่ถนอมร่างกาย ทำอย่างไรให้คุณตาไม่รู้สึกว่าโดนปฏิบัติเหมือนคนไร้สมรรถภาพ',
+        badge_color: '#D8E2DC'
+      }
+    ];
+
+    let state = {
+      cases: [...FALLBACK_CASES],
+      responses: [],
+      selectedCaseCode: 'CC1',
+      selectedFrame: 'classic',
+      presentedCodes: new Set(),
+      floatMode: false,
+      spotlightCode: null
+    };
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.style.display = 'none';
+      }, 2800);
+    }
+
+    function switchView(view) {
+      const isLearner = view === 'learner';
+      document.getElementById('learnerView').style.display = isLearner ? 'block' : 'none';
+      document.getElementById('boardView').style.display = isLearner ? 'none' : 'block';
+      document.getElementById('btnViewLearner').classList.toggle('active', isLearner);
+      document.getElementById('btnViewBoard').classList.toggle('active', !isLearner);
+      if (!isLearner) {
+        renderBoardGallery();
+      }
+    }
+
+    async function refreshAllData() {
+      if (!APPS_SCRIPT_URL) {
+        renderCaseCircles();
+        renderActiveCaseForm();
+        renderBoardGallery();
+        showToast('แสดงข้อมูลตัวอย่าง 10 เคส (ใส่ URL Apps Script เพื่อซิงก์ชีตจริง)');
+        return;
+      }
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=init`);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          if (Array.isArray(json.cases) && json.cases.length > 0) {
+            state.cases = json.cases;
+          }
+          state.responses = Array.isArray(json.responses) ? json.responses : [];
+          renderCaseCircles();
+          renderActiveCaseForm();
+          renderBoardGallery();
+          showToast('อัปเดตข้อมูลจาก Google Sheets เรียบร้อย');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('เชื่อมต่อชีตไม่ได้ชั่วคราว ใช้ข้อมูลปัจจุบันแทน');
+      }
+    }
+
+    function renderCaseCircles() {
+      const grid = document.getElementById('caseCircleGrid');
+      grid.innerHTML = '';
+      state.cases.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pastel-circle-btn' + (c.case_code === state.selectedCaseCode ? ' selected' : '');
+        btn.style.backgroundColor = c.badge_color || '#B8D8F8';
+        btn.textContent = c.case_code;
+        btn.onclick = () => {
+          state.selectedCaseCode = c.case_code;
+          renderCaseCircles();
+          renderActiveCaseForm();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function getCaseByCode(code) {
+      return state.cases.find(c => c.case_code === code) || state.cases[0];
+    }
+
+    function renderActiveCaseForm() {
+      const c = getCaseByCode(state.selectedCaseCode);
+      if (!c) return;
+
+      const badge = document.getElementById('activeCaseBadge');
+      badge.textContent = c.case_code;
+      badge.style.backgroundColor = c.badge_color || '#B8D8F8';
+
+      document.getElementById('activeCaseTitle').textContent = c.title || c.case_code;
+      document.getElementById('activeCaseStory').textContent = c.story || '';
+      document.getElementById('activeInstructionBox').textContent = c.instruction || 'อ่านคำถามให้กลุ่มฟัง ระดมความคิดเห็น และพิมพ์คำตอบ';
+
+      document.getElementById('q1Label').textContent = c.q1_prompt || 'คำถามข้อ 1';
+      document.getElementById('q1Input').placeholder = c.q1_clue ? `Clue: ${c.q1_clue}` : 'พิมพ์คำตอบ (ไม่เกิน 140 ตัวอักษร)';
+
+      document.getElementById('q2Label').textContent = c.q2_prompt || 'คำถามข้อ 2';
+      document.getElementById('q2Input').placeholder = c.q2_clue ? `Clue: ${c.q2_clue}` : 'พิมพ์คำตอบ (ไม่เกิน 140 ตัวอักษร)';
+
+      document.getElementById('q3Label').textContent = c.q3_prompt || 'คำถามข้อ 3';
+      document.getElementById('q3Input').placeholder = c.q3_clue ? `Clue: ${c.q3_clue}` : 'พิมพ์คำตอบ (ไม่เกิน 140 ตัวอักษร)';
+
+      updateCounter('q1Input', 'q1Count');
+      updateCounter('q2Input', 'q2Count');
+      updateCounter('q3Input', 'q3Count');
+    }
+
+    function updateCounter(inputId, countId) {
+      const len = document.getElementById(inputId).value.length;
+      document.getElementById(countId).textContent = `${len} / 140`;
+    }
+
+    function selectFrame(frameName, el) {
+      state.selectedFrame = frameName;
+      document.querySelectorAll('.frame-choice').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+
+    async function handleSubmitAnswer(e) {
+      e.preventDefault();
+      const payload = {
+        case_code: state.selectedCaseCode,
+        group_name: document.getElementById('groupNameInput').value.trim().slice(0, 60),
+        frame_style: state.selectedFrame,
+        q1_answer: document.getElementById('q1Input').value.trim().slice(0, 140),
+        q2_answer: document.getElementById('q2Input').value.trim().slice(0, 140),
+        q3_answer: document.getElementById('q3Input').value.trim().slice(0, 140)
+      };
+
+      // บันทึกลง state ท้องถิ่นทันทีเพื่อให้เห็นผลบนจอได้ไว
+      const localEntry = {
+        timestamp: new Date().toLocaleTimeString('th-TH'),
+        ...payload
+      };
+      state.responses.push(localEntry);
+
+      if (APPS_SCRIPT_URL) {
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'submit', data: payload })
+          });
+          const json = await res.json();
+          if (json.status === 'ok' && Array.isArray(json.responses)) {
+            state.responses = json.responses;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      document.getElementById('q1Input').value = '';
+      document.getElementById('q2Input').value = '';
+      document.getElementById('q3Input').value = '';
+      updateCounter('q1Input', 'q1Count');
+      updateCounter('q2Input', 'q2Count');
+      updateCounter('q3Input', 'q3Count');
+
+      showToast(`ส่งคำตอบของ ${payload.case_code} ขึ้น Virtual Flipchart แล้ว!`);
+    }
+
+    // Responsive SVG Frame Generator (Adapts to Portrait & 16:9 Landscape + Golden Shade)
+    function buildSvgFrame(frameStyle, isPresented) {
+      const strokeColor = isPresented ? '#B7791F' : (
+        frameStyle === 'warm' ? '#9A3412' :
+        frameStyle === 'pixel' ? '#0F172A' : '#1E293B'
+      );
+      const dashAttr = frameStyle === 'pixel' ? 'stroke-dasharray="10 6"' : '';
+      return `
+        <svg class="card-svg-frame" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <rect x="2" y="2" width="96" height="96" rx="6" ry="6"
+                fill="none" stroke="${strokeColor}" stroke-width="1.2" ${dashAttr}
+                vector-effect="non-scaling-stroke" />
+          <circle cx="8" cy="8" r="1.4" fill="${strokeColor}" />
+          <circle cx="92" cy="8" r="1.4" fill="${strokeColor}" />
+          <circle cx="8" cy="92" r="1.4" fill="${strokeColor}" />
+          <circle cx="92" cy="92" r="1.4" fill="${strokeColor}" />
+        </svg>
+      `;
+    }
+
+    function getLatestResponseForCase(code) {
+      for (let i = state.responses.length - 1; i >= 0; i--) {
+        if (state.responses[i].case_code === code) return state.responses[i];
+      }
+      return null;
+    }
+
+    function updateProgressHud() {
+      const total = state.cases.length;
+      const done = state.presentedCodes.size;
+      const remain = Math.max(0, total - done);
+      document.getElementById('remainingCounter').textContent =
+        `เล่าแล้ว ${done} / ${total} ใบ (เหลือ ${remain} ใบ)`;
+    }
+
+    function renderBoardGallery() {
+      const gallery = document.getElementById('boardGallery');
+      gallery.classList.toggle('floating-active', state.floatMode);
+      gallery.innerHTML = '';
+
+      state.cases.forEach((c, idx) => {
+        const resp = getLatestResponseForCase(c.case_code);
+        const isPresented = state.presentedCodes.has(c.case_code);
+        const frameStyle = (resp && resp.frame_style) || 'classic';
+
+        const card = document.createElement('div');
+        card.className = 'flip-card' + (isPresented ? ' is-presented' : '');
+        card.dataset.code = c.case_code;
+
+        // Gentle drift parameters
+        const dx = (idx % 2 === 0 ? 1 : -1) * (10 + (idx % 4) * 4);
+        const dy = (idx % 3 === 0 ? -1 : 1) * (8 + (idx % 3) * 3);
+        const dur = 9 + (idx % 5) * 1.5;
+        card.style.setProperty('--drift-x', `${dx}px`);
+        card.style.setProperty('--drift-y', `${dy}px`);
+        card.style.setProperty('--drift-dur', `${dur}s`);
+
+        card.innerHTML = `
+          <div class="presented-check" title="เล่าแล้ว">✓</div>
+          ${buildSvgFrame(frameStyle, isPresented)}
+          <div class="card-content">
+            <div class="card-top">
+              <div class="card-circle-badge" style="background:${c.badge_color || '#B8D8F8'}">${c.case_code}</div>
+              <div class="card-group-name">${escapeHtml((resp && resp.group_name) || c.title || c.case_code)}</div>
+            </div>
+            <div class="card-summary">${escapeHtml(c.card_summary || c.title)}</div>
+            <div class="qa-item">
+              <div class="qa-q">${escapeHtml(c.q1_prompt || 'คำถามข้อ 1')}</div>
+              <div class="qa-a ${resp && resp.q1_answer ? '' : 'qa-empty'}">${escapeHtml((resp && resp.q1_answer) || 'รอคำตอบจากกลุ่ม...')}</div>
+            </div>
+            <div class="qa-item">
+              <div class="qa-q">${escapeHtml(c.q2_prompt || 'คำถามข้อ 2')}</div>
+              <div class="qa-a ${resp && resp.q2_answer ? '' : 'qa-empty'}">${escapeHtml((resp && resp.q2_answer) || 'รอคำตอบจากกลุ่ม...')}</div>
+            </div>
+            <div class="qa-item">
+              <div class="qa-q">${escapeHtml(c.q3_prompt || 'คำถามข้อ 3')}</div>
+              <div class="qa-a ${resp && resp.q3_answer ? '' : 'qa-empty'}">${escapeHtml((resp && resp.q3_answer) || 'รอคำตอบจากกลุ่ม...')}</div>
+            </div>
+          </div>
+        `;
+
+        card.onclick = () => openSpotlight(c.case_code);
+        gallery.appendChild(card);
+      });
+
+      updateProgressHud();
+    }
+
+    function openSpotlight(code) {
+      const c = getCaseByCode(code);
+      if (!c) return;
+
+      // หากกำลังเปิดใบเก่าอยู่และเปลี่ยนไปใบใหม่ ให้มาร์กใบเดิมเป็น Golden Shade ("เล่าแล้ว")
+      if (state.spotlightCode && state.spotlightCode !== code) {
+        state.presentedCodes.add(state.spotlightCode);
+      }
+      state.spotlightCode = code;
+
+      const resp = getLatestResponseForCase(code);
+      const isPresented = state.presentedCodes.has(code);
+      const frameStyle = (resp && resp.frame_style) || 'classic';
+
+      const spotCard = document.getElementById('spotlightCard');
+      spotCard.className = 'spotlight-card-landscape' + (isPresented ? ' is-presented' : '');
+
+      spotCard.innerHTML = `
+        <div class="presented-check" title="เล่าแล้ว">✓</div>
+        ${buildSvgFrame(frameStyle, isPresented)}
+        <div style="position:relative; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="card-circle-badge" style="width:46px; height:46px; font-size:1rem; background:${c.badge_color || '#B8D8F8'}">${c.case_code}</div>
+            <div>
+              <div style="font-weight:700; font-size:1.25rem;">${escapeHtml((resp && resp.group_name) || 'ยังไม่ระบุชื่อกลุ่ม')} — ${escapeHtml(c.title)}</div>
+            </div>
+          </div>
+          <span class="progress-pill">${isPresented ? 'Golden Shade (เล่าแล้ว)' : 'กำลังนำเสนอ (16:9)'}</span>
+        </div>
+
+        <div class="landscape-body">
+          <div class="landscape-left">
+            <div style="font-weight:700; font-size:0.9rem; color:#0F172A; margin-bottom:6px;">สรุปสถานการณ์ย่อ</div>
+            <p style="margin:0; font-size:0.95rem; line-height:1.6;">${escapeHtml(c.card_summary || c.story)}</p>
+          </div>
+          <div class="landscape-right">
+            <div class="qa-item">
+              <div class="qa-q">${escapeHtml(c.q1_prompt)}</div>
+              <div class="qa-a ${resp && resp.q1_answer ? '' : 'qa-empty'}" style="font-size:0.95rem;">${escapeHtml((resp && resp.q1_answer) || 'รอคำตอบจากกลุ่ม...')}</div>
+            </div>
+            <div class="qa-item">
+              <div class="qa-q">${escapeHtml(c.q2_prompt)}</div>
+              <div class="qa-a ${resp && resp.q2_answer ? '' : 'qa-empty'}" style="font-size:0.95rem;">${escapeHtml((resp && resp.q2_answer) || 'รอคำตอบจากกลุ่ม...')}</div>
+            </div>
+            <div class="qa-item">
+              <div class="qa-q">${escapeHtml(c.q3_prompt)}</div>
+              <div class="qa-a ${resp && resp.q3_answer ? '' : 'qa-empty'}" style="font-size:0.95rem;">${escapeHtml((resp && resp.q3_answer) || 'รอคำตอบจากกลุ่ม...')}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="spotlight-actions">
+          <button class="btn" onclick="closeSpotlight(true)">เสร็จสิ้นใบนี้ & กลับแกลเลอรี (Turn into Gold)</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-gold" onclick="randomSpotlightCase(true)">สุ่มเคสถัดไป</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('boardGallery').classList.add('blurred');
+      document.getElementById('spotlightModal').classList.add('open');
+    }
+
+    function closeSpotlight(markCurrentAsDone = false) {
+      if (markCurrentAsDone && state.spotlightCode) {
+        state.presentedCodes.add(state.spotlightCode);
+      }
+      state.spotlightCode = null;
+      document.getElementById('spotlightModal').classList.remove('open');
+      document.getElementById('boardGallery').classList.remove('blurred');
+      renderBoardGallery();
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === 'spotlightModal') {
+        closeSpotlight(true);
+      }
+    }
+
+    function randomSpotlightCase(markCurrentAsDone = false) {
+      if (markCurrentAsDone && state.spotlightCode) {
+        state.presentedCodes.add(state.spotlightCode);
+      }
+      const unpresented = state.cases.filter(c => !state.presentedCodes.has(c.case_code));
+      const pool = unpresented.length > 0 ? unpresented : state.cases;
+      if (pool.length === 0) return;
+
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      switchView('board');
+      openSpotlight(pick.case_code);
+    }
+
+    function toggleFloatMode() {
+      state.floatMode = !state.floatMode;
+      const btn = document.getElementById('btnFloatMode');
+      btn.classList.toggle('active', state.floatMode);
+      renderBoardGallery();
+      showToast(state.floatMode ? 'เปิดโหมด "ชวนคิดต่อ" (ลอยนุ่มนวล)' : 'หยุดโหมดลอยการ์ด');
+    }
+
+    function resetPresentedMarks() {
+      state.presentedCodes.clear();
+      renderBoardGallery();
+      showToast('รีเซ็ตสถานะสีทองทั้งหมดแล้ว');
+    }
+
+    async function confirmClearToCollection() {
+      const ok = confirm('ยืนยันย้ายคำตอบทั้งหมดในรอบนี้ไปเก็บที่ชีต "Collection" และล้างข้อมูลใน "Responses" ใช่ไหมคะ?');
+      if (!ok) return;
+
+      if (APPS_SCRIPT_URL) {
+        try {
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'clearToCollection' })
+          });
+          const json = await res.json();
+          if (json.status === 'ok') {
+            state.responses = [];
+            state.presentedCodes.clear();
+            renderBoardGallery();
+            showToast(`ย้ายไป Collection ${json.result.movedCount || 0} รายการ และล้าง Responses แล้ว`);
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      state.responses = [];
+      state.presentedCodes.clear();
+      renderBoardGallery();
+      showToast('ล้างหน้าจอปัจจุบันเรียบร้อยแล้ว');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initial Render
+    renderCaseCircles();
+    renderActiveCaseForm();
+    renderBoardGallery();
+    if (APPS_SCRIPT_URL) {
+      refreshAllData();
+    }
+  </script>
+</body>
+</html>
