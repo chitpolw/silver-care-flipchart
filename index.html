@@ -673,8 +673,8 @@
 
       <form id="caseAnswerForm" onsubmit="handleSubmitAnswer(event)">
         <div class="form-group">
-          <label class="form-label" for="groupNameInput">ชื่อกลุ่ม / ชื่อเล่นสมาชิก</label>
-          <input id="groupNameInput" class="input-text" type="text" maxlength="60" placeholder="เช่น กลุ่ม CC1 — ทีมฟ้าใส" required />
+          <label class="form-label" for="groupNameInput">ชื่อกลุ่ม</label>
+          <input id="groupNameInput" class="input-text" type="text" maxlength="60" placeholder="เช่น กลุ่ม CC1 — ทีมคนสวย" required />
         </div>
 
         <div class="form-group">
@@ -712,13 +712,13 @@
     <section id="boardView" style="display:none;">
       <div class="board-hud">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-          <button class="btn btn-gold" onclick="randomSpotlightCase()">สุ่มเคส (Spotlight 16:9)</button>
-          <button id="btnFloatMode" class="btn" onclick="toggleFloatMode()">ชวนคิดต่อ (ลอยนุ่มนวล)</button>
-          <button class="btn" onclick="resetPresentedMarks()">รีเซ็ตสถานะสีทอง</button>
+          <button class="btn btn-gold" onclick="randomSpotlightCase()">สุ่มเคส</button>
+          <button id="btnFloatMode" class="btn" onclick="toggleFloatMode()">ชวนคิดต่อ</button>
+          <button class="btn" onclick="resetPresentedMarks()">รีเซ็ตสถานะ</button>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
           <span id="remainingCounter" class="progress-pill">เล่าแล้ว 0 / 0 ใบ (เหลือ 0 ใบ)</span>
-          <button class="btn btn-danger" onclick="confirmClearToCollection()">Clear -> ย้ายไป Collection</button>
+          <button class="btn btn-danger" onclick="confirmClearToCollection()">Archive</button>
         </div>
       </div>
 
